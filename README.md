@@ -1,12 +1,12 @@
 # CI/CD and Monitoring for an ML Model
 
-[![CI](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/ci.yml)
-[![Train](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/train.yml/badge.svg)](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/train.yml)
-[![Drift check](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/drift-check.yml/badge.svg)](https://github.com/sean-mas/cicd-monitoring-mlops/actions/workflows/drift-check.yml)
+[![CI](https://github.com/sean-mas/self-monitoring-model/actions/workflows/ci.yml/badge.svg)](https://github.com/sean-mas/self-monitoring-model/actions/workflows/ci.yml)
+[![Train](https://github.com/sean-mas/self-monitoring-model/actions/workflows/train.yml/badge.svg)](https://github.com/sean-mas/self-monitoring-model/actions/workflows/train.yml)
+[![Drift check](https://github.com/sean-mas/self-monitoring-model/actions/workflows/drift-check.yml/badge.svg)](https://github.com/sean-mas/self-monitoring-model/actions/workflows/drift-check.yml)
 
 A small taxi trip-duration model inside a complete MLOps loop. The data is versioned with DVC. Every training change is retrained in GitHub Actions and checked by a quality gate. The winning model is promoted in the MLflow registry and served by FastAPI. A monitor service, Prometheus and Grafana watch the service, the data and the model's real error. Once a month a workflow checks the newest data and opens a retraining pull request when the model has fallen behind.
 
-**Result:** the drift checks and the real-error check catch different problems. Night-only traffic makes 4 of 5 monitored columns drift. June 2025 passes every drift check, yet the model's error there is **23% higher** than at training. Only the real-error check catches that. Retraining on June brings the error from 7.75 to 7.19 minutes; the monthly workflow opened [a pull request](https://github.com/sean-mas/cicd-monitoring-mlops/pulls?q=is%3Apr+%22Retrain+on%22) for it.
+**Result:** the drift checks and the real-error check catch different problems. Night-only traffic makes 4 of 5 monitored columns drift. June 2025 passes every drift check, yet the model's error there is **23% higher** than at training. Only the real-error check catches that. Retraining on June brings the error from 7.75 to 7.19 minutes; the monthly workflow opened [a pull request](https://github.com/sean-mas/self-monitoring-model/pulls?q=is%3Apr+%22Retrain+on%22) for it.
 
 [Context](#context) · [Results](#results) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Observability](#observability) · [GitHub Actions](#github-actions) · [Decisions](docs/decisions.md) · [Limitations](#limitations) · [Review questions](#review-questions) · [Presentation](docs/presentation.pdf)
 
@@ -14,13 +14,13 @@ A small taxi trip-duration model inside a complete MLOps loop. The data is versi
 
 ## Context
 
-- **What it is:** the final project of the MLOps module in the Machine Learning Engineering course by Spiced Academy (neuefische), built in November 2026. Part 2 after [end-to-end-ml-microservice](https://github.com/sean-mas/end-to-end-ml-microservice), which trained and served a model. This one covers what happens after launch.
+- **What it is:** the final project of the MLOps module in the Machine Learning Engineering course by Spiced Academy (neuefische), built in November 2026. Part 2 after [end-to-end-ml-microservice](https://github.com/sean-mas/prediction-service-taxi-trip-time), which trained and served a model. This one covers what happens after launch.
 - **The brief:** turn the course's taxi notebook into reusable code, version the training data with DVC, track runs with MLflow, retrain with GitHub Actions, serve the model through an API, and monitor it with Evidently, Prometheus and Grafana. Bonus: compare a normal and a shifted request batch, and retrain when the data drifts.
 - **What I added:**
   - a quality gate that fails a pull request when the new model is worse than production;
   - drift thresholds calibrated on the training data, because Evidently's defaults flag normal traffic as drifted (see [Observability](#observability));
   - the model's real error, measured from delayed labels, next to the drift scores;
-  - a monthly drift check that retrains and opens a pull request instead of shipping a model by itself ([examples](https://github.com/sean-mas/cicd-monitoring-mlops/pulls?q=is%3Apr+%22Retrain+on%22));
+  - a monthly drift check that retrains and opens a pull request instead of shipping a model by itself ([examples](https://github.com/sean-mas/self-monitoring-model/pulls?q=is%3Apr+%22Retrain+on%22));
   - CI that starts all five services, replays traffic and checks every signal end to end;
   - only features known when a trip is booked (the notebook's distance column is measured during the trip).
 - **How it was built:** with [Claude Code](https://claude.com/claude-code) as an AI pair programmer. Every choice and trade-off is in [docs/decisions.md](docs/decisions.md) (15 decisions, each with what was not picked).
@@ -57,7 +57,7 @@ Batch drift check of each month against the model trained on January 2024. "Erro
 
 Retraining is recommended at ≥ 50% drifted columns or ≥ +15% error (set in [`params.yaml`](params.yaml) before these runs).
 
-**Unattended run.** On 4 December 2026 the scheduled drift check picked the newest published month, September 2026, on its own: 2 of 5 columns drifted and the error was 42% above training (RMSE 8.91 vs 6.28), so it retrained. The retrained model scores 7.65 on that month's late days, and the workflow opened [a pull request](https://github.com/sean-mas/cicd-monitoring-mlops/pulls?q=is%3Apr+%22Retrain+on%22) with both scores. Rerun on 8 December, it found October 2026 the same way: 2 of 5 drifted, +46% error, retrained 9.17 → 7.67.
+**Unattended run.** On 4 December 2026 the scheduled drift check picked the newest published month, September 2026, on its own: 2 of 5 columns drifted and the error was 42% above training (RMSE 8.91 vs 6.28), so it retrained. The retrained model scores 7.65 on that month's late days, and the workflow opened [a pull request](https://github.com/sean-mas/self-monitoring-model/pulls?q=is%3Apr+%22Retrain+on%22) with both scores. Rerun on 8 December, it found October 2026 the same way: 2 of 5 drifted, +46% error, retrained 9.17 → 7.67.
 
 ![Grafana: service health during the replay](docs/images/grafana-service-health.png)
 
@@ -66,7 +66,7 @@ Retraining is recommended at ≥ 50% drifted columns or ≥ +15% error (set in [
 Needs [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
-git clone https://github.com/sean-mas/cicd-monitoring-mlops.git && cd cicd-monitoring-mlops
+git clone https://github.com/sean-mas/self-monitoring-model.git && cd cicd-monitoring-mlops
 uv sync
 docker compose up -d --wait mlflow      # MLflow on http://127.0.0.1:5001
 uv run taxi-mlops all                   # download → train → gate → register @production
