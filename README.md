@@ -14,7 +14,7 @@ A small taxi trip-duration model inside a complete MLOps loop. The data is versi
 
 ## Context
 
-- **What it is:** the final project of the MLOps module in the Machine Learning Engineering course by Spiced Academy (neuefische), built in November 2026. Part 2 after [end-to-end-ml-microservice](https://github.com/sean-mas/prediction-service-taxi-trip-time), which trained and served a model. This one covers what happens after launch.
+- **What it is:** the final project of the MLOps module in the Machine Learning Engineering course by Spiced Academy (neuefische), built in November 2026. Part 2 after [prediction-service-taxi-trip-time](https://github.com/sean-mas/prediction-service-taxi-trip-time), which trained and served a model. This one covers what happens after launch.
 - **The brief:** turn the course's taxi notebook into reusable code, version the training data with DVC, track runs with MLflow, retrain with GitHub Actions, serve the model through an API, and monitor it with Evidently, Prometheus and Grafana. Bonus: compare a normal and a shifted request batch, and retrain when the data drifts.
 - **What I added:**
   - a quality gate that fails a pull request when the new model is worse than production;
@@ -66,7 +66,7 @@ Retraining is recommended at ≥ 50% drifted columns or ≥ +15% error (set in [
 Needs [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
-git clone https://github.com/sean-mas/self-monitoring-model.git && cd cicd-monitoring-mlops
+git clone https://github.com/sean-mas/self-monitoring-model.git && cd self-monitoring-model
 uv sync
 docker compose up -d --wait mlflow      # MLflow on http://127.0.0.1:5001
 uv run taxi-mlops all                   # download → train → gate → register @production
